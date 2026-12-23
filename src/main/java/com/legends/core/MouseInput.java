@@ -5,18 +5,21 @@ import org.joml.Vector2f;
 
 import static org.lwjgl.glfw.GLFW.*;
 
+/** Captures mouse position changes, cursor presence, and mouse-button state. */
 public class MouseInput {
     private final Vector2f priviousPosition, curentPosition;
     private final Vector2f displVec;
 
     private boolean inWindow = false, leftButtonPressed = false, rightButtonPressed = false;
 
+    /** Creates input state with the cursor's initial position unset. */
     public MouseInput(){
         priviousPosition = new Vector2f(-1, -1);
         curentPosition = new Vector2f(0, 0);
         displVec = new Vector2f();
     }
 
+    /** Registers GLFW callbacks on the application's window. */
     public void init(){
         glfwSetCursorPosCallback(Main.getWindow().getWindow(), (window, xpos, ypos) -> {
             curentPosition.x = (float) xpos;
@@ -33,6 +36,7 @@ public class MouseInput {
         });
     }
 
+    /** Calculates mouse displacement since the previous input update. */
     public void input(){
         displVec.x = 0;
         displVec.y = 0;
@@ -50,14 +54,23 @@ public class MouseInput {
         priviousPosition.y = curentPosition.y;
     }
 
+    /** Reports whether the left mouse button is currently pressed.
+     * @return {@code true} while the left button is pressed
+     */
     public boolean isLeftButtonPressed() {
         return leftButtonPressed;
     }
 
+    /** Reports whether the right mouse button is currently pressed.
+     * @return {@code true} while the right button is pressed
+     */
     public boolean isRightButtonPressed() {
         return rightButtonPressed;
     }
 
+    /** Returns the displacement calculated by the most recent input update.
+     * @return the mutable mouse displacement vector
+     */
     public Vector2f getDisplVec() {
         return displVec;
     }

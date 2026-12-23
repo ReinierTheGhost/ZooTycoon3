@@ -16,6 +16,7 @@ import java.util.List;
 
 import static org.lwjgl.opengl.GL30.*;
 
+/** Loads model and texture resources into OpenGL objects and tracks them for cleanup. */
 public class ObjectLoader {
 
     /**
@@ -26,6 +27,11 @@ public class ObjectLoader {
     private List<Integer> vbos = new ArrayList<>();
     private List<Integer> textures = new ArrayList<>();
 
+    /** Parses a classpath Wavefront OBJ resource and uploads its mesh data.
+     * Supports triangle and quad faces.
+     * @param filename classpath path of the OBJ resource
+     * @return the uploaded model
+     */
     public Model loadOBJModel(String filename) {
         List<String> lines = Utils.readAllLines(filename);
 
@@ -108,6 +114,16 @@ public class ObjectLoader {
 
     }
 
+    /** Adds one OBJ vertex reference to the index and attribute arrays.
+     * @param pos zero-based position index
+     * @param texCoord zero-based texture-coordinate index, or a negative value if absent
+     * @param normal zero-based normal index, or a negative value if absent
+     * @param texCoordList source texture coordinates
+     * @param normalList source vertex normals
+     * @param indicesList destination element indices
+     * @param tecCoordArr destination texture-coordinate array
+     * @param normalArr destination normal array
+     */
     private static void processVertex(int pos, int texCoord, int normal,
                                       List<Vector2f> texCoordList, List<Vector3f> normalList,
                                       List<Integer> indicesList, float[] tecCoordArr, float[] normalArr ) {
@@ -127,6 +143,10 @@ public class ObjectLoader {
         }
     }
 
+    /** Parses one OBJ face-vertex token and appends its position, UV, and normal indices.
+     * @param token face token in OBJ slash-separated format
+     * @param faces destination list of parsed face references
+     */
     private static void processFaces(String token, List<Vector3i> faces) {
         String[] lineToken = token.split("/");
         int length = lineToken.length;
@@ -145,6 +165,13 @@ public class ObjectLoader {
         faces.add(facesVec);
     }
 
+    /** Uploads vertex attributes and indices to GPU buffers and creates a model.
+     * @param vertices packed XYZ vertex positions
+     * @param texturesCoords packed UV texture coordinates
+     * @param normals packed XYZ vertex normals
+     * @param indices element indices used to draw the model
+     * @return a model referencing the uploaded vertex array
+     */
     public Model loadModel(float[] vertices, float[] texturesCoords, float[] normals, int[] indices){
         int id = createVAO();
         storeIndicesBuffer(indices);
@@ -156,6 +183,11 @@ public class ObjectLoader {
     }
 
 
+    /** Loads a classpath image as an RGBA OpenGL texture and generates mipmaps.
+     * @param resourcePath classpath path of the image resource
+     * @return the OpenGL texture identifier
+     * @throws Exception if the resource cannot be loaded or decoded
+     */
     public int loadTexture(String resourcePath) throws Exception {
         int width, height;
         ByteBuffer image;
@@ -221,6 +253,9 @@ public class ObjectLoader {
 //        return id;
 //    }
 
+    /** Creates, binds, and tracks a vertex array object.
+     * @return the new VAO identifier
+     */
     private int createVAO(){
         int id = glGenVertexArrays();
         vaos.add(id);
@@ -228,6 +263,9 @@ public class ObjectLoader {
         return id;
     }
 
+    /** Uploads model indices to the currently bound VAO's element buffer.
+     * @param indices element indices to upload
+     */
     private void storeIndicesBuffer(int[] indices){
         int vbo = glGenBuffers();
         vbos.add(vbo);
@@ -236,6 +274,11 @@ public class ObjectLoader {
         glBufferData(GL_ELEMENT_ARRAY_BUFFER, buffer, GL_STATIC_DRAW);
     }
 
+    /** Uploads a float attribute array and configures its vertex attribute pointer.
+     * @param attribNo vertex attribute location
+     * @param vertexCount number of float components per vertex
+     * @param data packed attribute values
+     */
     private void storeDataInAttribList(int attribNo, int vertexCount, float[] data){
         int vbo = glGenBuffers();
         vbos.add(vbo);
@@ -246,10 +289,12 @@ public class ObjectLoader {
         glBindBuffer(GL_ARRAY_BUFFER, 0);
     }
 
+    /** Unbinds the currently bound vertex array object. */
     private void unbind(){
         glBindVertexArray(0);
     }
 
+    /** Deletes every VAO, VBO, and texture created by this loader. */
     public void cleanup(){
         for (int vao : vaos){
             glDeleteVertexArrays(vao);

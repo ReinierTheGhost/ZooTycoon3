@@ -3,6 +3,7 @@ package com.legends.utils;
 import org.joml.Vector3f;
 import org.joml.Vector4f;
 
+/** Defines shared window, projection, camera, and lighting configuration values. */
 public class Constants {
 
     public static final String TITLE = "Zoo Tycoon 3";

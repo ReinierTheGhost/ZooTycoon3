@@ -15,6 +15,7 @@ import static com.legends.utils.Constants.*;
 import static org.lwjgl.glfw.GLFW.*;
 import static org.lwjgl.opengl.GL11.*;
 
+/** Sample game logic that demonstrates camera controls, model rendering, and animated lighting. */
 public class TestGame implements ILogic {
 
 
@@ -32,6 +33,7 @@ public class TestGame implements ILogic {
     private DirectionalLight directionalLight;
     private PointLight pointLight;
 
+    /** Creates the renderer, loader, camera, and initial game state. */
     public TestGame() {
         this.renderer = new RenderManager();
         this.window = Main.getWindow();
@@ -44,6 +46,9 @@ public class TestGame implements ILogic {
 
 
     @Override
+    /** Initializes rendering resources, the sample cube, and its scene lights.
+     * @throws Exception if a shader, model, or texture resource cannot be initialized
+     */
     public void init() throws Exception {
         renderer.init();
         camera.setPosition(0, 1, 4f);
@@ -64,6 +69,7 @@ public class TestGame implements ILogic {
     }
 
     @Override
+    /** Reads keyboard controls for camera movement and point-light positioning. */
     public void input() {
         cameraInc.set(0, 0, 0);
         if (window.isKeyPressed(GLFW_KEY_W))
@@ -91,6 +97,10 @@ public class TestGame implements ILogic {
     }
 
     @Override
+    /** Updates camera motion and advances the directional light's day-night cycle.
+     * @param interval elapsed time represented by this update (movement currently uses fixed increments)
+     * @param mouseInput current mouse position and button state
+     */
     public void update(float interval, MouseInput mouseInput) {
         camera.movePosition(cameraInc.x * CAMERA_MOVE_SPEED, cameraInc.y* CAMERA_MOVE_SPEED, cameraInc.z* CAMERA_MOVE_SPEED);
 
@@ -125,6 +135,7 @@ public class TestGame implements ILogic {
     }
 
     @Override
+    /** Updates the viewport after a resize and renders the sample entity. */
     public void render() {
         if (window.isResize()){
             glViewport(0, 0, window.getWidth(), window.getHeight());
@@ -136,6 +147,7 @@ public class TestGame implements ILogic {
     }
 
     @Override
+    /** Releases renderer shader and loaded model/texture resources. */
     public void cleanup() {
         renderer.cleanup();
         loader.cleanup();

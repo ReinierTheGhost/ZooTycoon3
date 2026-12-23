@@ -11,14 +11,19 @@ import com.legends.utils.Utils;
 import static org.lwjgl.opengl.GL20.glEnableVertexAttribArray;
 import static org.lwjgl.opengl.GL30.*;
 
+/** Sets shader state and issues OpenGL draw calls for scene entities. */
 public class RenderManager {
     private final WindowManager window;
     private ShaderManager shader;
 
+    /** Creates a renderer associated with the application's window. */
     public RenderManager(){
         window = Main.getWindow();
     }
 
+    /** Loads and links the scene shaders and registers their uniforms.
+     * @throws Exception if shader creation, linking, or uniform lookup fails
+     */
     public void init() throws Exception{
         shader = new ShaderManager();
         shader.createVertexShader(Utils.loadResource("/shaders/vertex.vs"));
@@ -35,6 +40,12 @@ public class RenderManager {
         shader.createPointLightUniform("pointLight");
     }
 
+    /** Draws one entity using the camera and supplied lighting configuration.
+     * @param entity entity whose model is drawn
+     * @param camera view camera
+     * @param directionalLight scene directional light
+     * @param pointLight scene point light
+     */
     public void render(Entity entity, Camera camera, DirectionalLight directionalLight, PointLight pointLight){
         clear();
         shader.bind();
@@ -62,10 +73,12 @@ public class RenderManager {
         shader.unbind();
     }
 
+    /** Clears the color and depth buffers before drawing. */
     public void clear(){
         glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
     }
 
+    /** Releases the shader program owned by this renderer. */
     public void cleanup(){
         shader.cleanup();
     }

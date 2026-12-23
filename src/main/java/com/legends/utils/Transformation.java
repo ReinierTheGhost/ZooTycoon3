@@ -6,8 +6,13 @@ import org.joml.Math;
 import org.joml.Matrix4f;
 import org.joml.Vector3f;
 
+/** Builds model and view matrices from entity and camera transforms. */
 public class Transformation {
 
+    /** Creates a model transformation from an entity's position, rotation, and scale.
+     * @param entity entity whose transform is applied
+     * @return the resulting model matrix
+     */
     public static Matrix4f createTransformationMatrix(Entity entity){
         Matrix4f matrix = new Matrix4f();
         matrix.identity().translate(entity.getPos())
@@ -18,6 +23,10 @@ public class Transformation {
         return matrix;
     }
 
+    /** Creates a view matrix from the camera's rotation and position.
+     * @param camera camera defining the view transform
+     * @return the resulting view matrix
+     */
     public static Matrix4f getViewMatrix(Camera camera){
         Vector3f pos = camera.getPosition();
         Vector3f rot = camera.getRotation();

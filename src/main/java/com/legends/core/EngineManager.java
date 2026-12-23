@@ -8,6 +8,7 @@ import org.lwjgl.glfw.GLFWErrorCallback;
 
 import static org.lwjgl.glfw.GLFW.*;
 
+/** Initializes and coordinates the window, game logic, input, and frame loop. */
 public class EngineManager {
 
     public static final long NANOSECOND = 1000000000L;
@@ -24,6 +25,7 @@ public class EngineManager {
     private GLFWErrorCallback errorCallback;
 
 
+    /** Initializes GLFW callbacks and each engine subsystem. */
     private void init() throws Exception {
         GLFW.glfwSetErrorCallback(errorCallback = GLFWErrorCallback.createPrint(System.err));
         window = Main.getWindow();
@@ -34,6 +36,9 @@ public class EngineManager {
         mouseInput.init();
     }
 
+    /** Initializes the engine and starts the main loop if it is not already running.
+     * @throws Exception if a subsystem fails to initialize
+     */
     public void start() throws Exception {
         init();
         if(isRunning)
@@ -41,51 +46,7 @@ public class EngineManager {
         run();
     }
 
-//    public void run() {
-//        this.isRunning = true;
-//        int frames = 0;
-//        long frameCounter = 0;
-//        long lastTime = System.nanoTime();
-//        double unprocessedTime = 0;
-//
-//        while (isRunning){
-//            window.pollEvents();
-//
-//            boolean render = false;
-//            long startTime = System.nanoTime();
-//            long passedTime = startTime - lastTime;
-//            lastTime = startTime;
-//
-//            unprocessedTime += passedTime / (double) NANOSECOND;
-//            frameCounter += passedTime;
-//
-//            input();
-//
-//            while (unprocessedTime > frameTime) {
-//                render = true;
-//                unprocessedTime -= frameTime;
-//
-//                if (window.windowShouldClose())
-//                    stop();
-//
-//                if (frameCounter >= NANOSECOND) {
-//                    setFps(frames);
-//                    window.setTitle(Constants.TITLE + getFps());
-//                    frames = 0;
-//                    frameCounter = 0;
-//                }
-//            }
-//
-//            if(render){
-//                update(frameTime);
-//                render();
-//                frames++;
-//            }
-//        }
-//
-//        cleanup();
-//    }
-
+    /** Runs fixed-interval updates and renders frames until the window closes. */
     public void run() {
         this.isRunning = true;
         int frames = 0;
@@ -129,26 +90,33 @@ public class EngineManager {
         cleanup();
     }
 
+    /** Signals the main loop to exit. */
     private void stop(){
         if(!isRunning)
             return;
         isRunning = false;
     }
 
+    /** Collects mouse and game input for a frame. */
     private void input(){
         mouseInput.input();
         gameLogic.input();
     }
 
+    /** Renders the game and presents the resulting frame. */
     private void render(){
         gameLogic.render();
         window.update();
     }
 
+    /** Advances game logic by one update interval.
+     * @param interval elapsed time represented by this update
+     */
     private void update(float interval) {
         gameLogic.update(interval, mouseInput);
     }
 
+    /** Releases window, game, and GLFW resources after the loop exits. */
     private void cleanup(){
         window.cleanup();
         gameLogic.cleanup();
@@ -156,10 +124,16 @@ public class EngineManager {
         glfwTerminate();
     }
 
+    /** Returns the most recently calculated frames-per-second value.
+     * @return the current FPS count
+     */
     public static int getFps() {
         return fps;
     }
 
+    /** Updates the shared frames-per-second value.
+     * @param fps calculated FPS count
+     */
     public static void setFps(int fps) {
         EngineManager.fps = fps;
     }
